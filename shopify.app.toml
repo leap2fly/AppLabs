@@ -1,7 +1,23 @@
-# This file stores configurations for your Shopify app.
+# This file stores configuration for your Shopify app.
+# It is used by the Shopify CLI to help you build and manage your app.
+# Learn more at https://shopify.dev/docs/apps/tools/cli/configuration
 
+name = "shopify-carton-app"
 client_id = ""
+application_url = "https://shopify.dev/apps/default-app-home"
+embedded = true
 
 [access_scopes]
 # Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
-scopes = "write_products"
+scopes = "read_products,read_orders"
+
+[auth]
+redirect_urls = [
+  "https://shopify.dev/apps/default-app-home/api/auth/callback"
+]
+
+[webhooks]
+api_version = "2024-04"
+
+[pos]
+embedded = false
