@@ -68,6 +68,15 @@ export default function Settings() {
     }
   };
 
+  const populateTestOrders = async () => {
+    const response = await fetch("/api/test/populate-orders", { method: "POST" });
+    if (response.ok) {
+        alert("Mock orders created! (Make sure you imported test_products.csv first)");
+    } else {
+        alert("Failed to populate orders.");
+    }
+  }
+
   const handleChange = (field) => (value) => {
     setSettings((prev) => ({ ...prev, [field]: value }));
   };
@@ -124,33 +133,39 @@ export default function Settings() {
 
           <Card sectioned title="Schedule Configuration">
             <FormLayout>
-              <Stack distribution="fill">
-                <TextField
-                  label="Report Time (HH:mm)"
-                  value={settings.reportTime}
-                  onChange={handleChange("reportTime")}
-                  placeholder="08:00"
-                />
-                <TextField
-                  label="Timezone"
-                  value={settings.timezone}
-                  onChange={handleChange("timezone")}
-                  helpText="e.g. UTC, Asia/Kolkata, America/New_York"
-                />
-              </Stack>
+              <div style={{ display: 'flex', gap: '1rem' }}>
+                <div style={{ flex: 1 }}>
+                    <TextField
+                    label="Report Time (HH:mm)"
+                    value={settings.reportTime}
+                    onChange={handleChange("reportTime")}
+                    placeholder="08:00"
+                    />
+                </div>
+                <div style={{ flex: 1 }}>
+                    <TextField
+                    label="Timezone"
+                    value={settings.timezone}
+                    onChange={handleChange("timezone")}
+                    helpText="e.g. UTC, Asia/Kolkata, America/New_York"
+                    />
+                </div>
+              </div>
             </FormLayout>
           </Card>
 
-          <Stack distribution="equalSpacing">
-            <Button onClick={triggerReport}>Send Test Report Now</Button>
+          <Card sectioned title="Testing & Utilities">
+             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Button onClick={populateTestOrders}>Populate 2 Mock Orders</Button>
+                <Button onClick={triggerReport}>Send Test Report Now</Button>
+             </div>
+          </Card>
+
+          <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '1rem' }}>
             <Button primary loading={isSaving} onClick={handleSave}>Save Settings</Button>
-          </Stack>
+          </div>
         </Layout.Section>
       </Layout>
     </Page>
   );
-}
-
-function Stack({ children, distribution }) {
-    return <div style={{ display: 'flex', gap: '1rem', justifyContent: distribution === 'equalSpacing' ? 'space-between' : 'flex-start' }}>{children}</div>
 }

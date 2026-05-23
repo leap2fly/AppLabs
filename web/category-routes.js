@@ -1,8 +1,21 @@
 import prisma from "./prisma.js";
 import { initScheduler } from "./scheduler.js";
 import { generateAndSendReport } from "./report-service.js";
+import { createMockOrders } from "./populate-mock-orders.js";
 
 export default function categoryRoutes(app) {
+  // ... existing routes ...
+
+  // TEST DATA: Create mock orders
+  app.post("/api/test/populate-orders", async (_req, res) => {
+    try {
+      await createMockOrders(res.locals.shopify.session.shop);
+      res.status(200).json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   // Get all categories for the current shop
   app.get("/api/categories", async (_req, res) => {
     try {
@@ -49,7 +62,6 @@ export default function categoryRoutes(app) {
     const { name, cartonWeight, includedInCarton, mappings } = req.body;
     const { shop } = res.locals.shopify.session;
     try {
-      // Ensure the category belongs to the shop
       const existing = await prisma.category.findFirst({
         where: { id: parseInt(id), shop },
       });
