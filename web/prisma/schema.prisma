@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Session {
+  id            String    @id
+  shop          String
+  state         String
+  isOnline      Boolean   @default(false)
+  scope         String?
+  expires       DateTime?
+  accessToken   String
+  userId        BigInt?
+  firstName     String?
+  lastName      String?
+  email         String?
+  accountOwner  Boolean   @default(false)
+  locale        String?
+  collaborator  Boolean   @default(false)
+}
+
+model Category {
+  id                Int              @id @default(autoincrement())
+  shop              String
+  name              String
+  cartonWeight      Float
+  includedInCarton  Boolean          @default(true)
+  mappings          ProductMapping[]
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  @@index([shop])
+}
+
+model ProductMapping {
+  id          Int      @id @default(autoincrement())
+  categoryId  Int
+  category    Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  type        String   // "PRODUCT", "VARIANT", "TAG", "KEYWORD"
+  value       String   // The ID, tag name, or keyword
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model AppSettings {
+  id                Int      @id @default(autoincrement())
+  shop              String   @unique
+  whatsappProvider  String   @default("DUMMY") // DUMMY, TWILIO, WHATSAPP, TELEGRAM
+  whatsappGroupId   String?
+  twilioSid         String?
+  twilioToken       String?
+  twilioFrom        String?
+  telegramBotToken  String?
+  reportTime        String   @default("08:00") // 24h format
+  timezone          String   @default("UTC")
+  lastReportSentAt  DateTime?
+
+  @@index([shop])
+}
